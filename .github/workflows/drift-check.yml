@@ -1,0 +1,30 @@
+name: Drift check (example)
+
+# Ready to copy into any repository. The check below uses synthetic fixtures so
+# this workflow passes out of the box. For a real endpoint, replace the check
+# step with:
+#
+#   - name: Check live API schema
+#     env:
+#       API_TOKEN: ${{ secrets.API_TOKEN }}
+#     run: |
+#       curl -sS "$API_URL" -H "Authorization: Bearer $API_TOKEN" > payload.json
+#       python driftwatch.py check payload.json baseline.json
+#
+# Exit 0 = safe, 1 = breaking drift, 2 = runtime error.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  drift-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check webhook schema (synthetic fixture)
+        run: python driftwatch.py check examples/sample-webhook.json examples/baseline.json

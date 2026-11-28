@@ -1,0 +1,58 @@
+{
+  "captured_at": "2026-11-28T07:35:38.507213+00:00",
+  "ignore_paths": [
+    "meta.*"
+  ],
+  "schema": {
+    "fields": {
+      "customer": {
+        "fields": {
+          "email": {
+            "kind": "scalar",
+            "nullable": false,
+            "type": "string"
+          },
+          "id": {
+            "kind": "scalar",
+            "nullable": false,
+            "type": "string"
+          },
+          "middle_name": {
+            "kind": "unknown",
+            "nullable": true
+          }
+        },
+        "kind": "object",
+        "nullable": false
+      },
+      "event": {
+        "kind": "scalar",
+        "nullable": false,
+        "type": "string"
+      },
+      "items": {
+        "items": {
+          "kind": "unknown",
+          "nullable": false
+        },
+        "kind": "array",
+        "nullable": false
+      },
+      "total": {
+        "kind": "scalar",
+        "nullable": false,
+        "type": "integer"
+      }
+    },
+    "kind": "object",
+    "nullable": false
+  },
+  "schema_version": 1,
+  "source": {
+    "header_names": [],
+    "type": "file",
+    "value": "sample-webhook.json"
+  },
+  "tool": "driftwatch",
+  "version": "0.1.0"
+}

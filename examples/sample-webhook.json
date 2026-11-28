@@ -1,0 +1,14 @@
+{
+  "event": "order.created",
+  "meta": {
+    "request_id": "req_8c1f02bd",
+    "received_at": "2026-11-28T09:12:44Z"
+  },
+  "customer": {
+    "id": "cus_42",
+    "middle_name": null,
+    "email": "buyer@example.test"
+  },
+  "items": [],
+  "total": 2499
+}
