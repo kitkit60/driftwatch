@@ -13,7 +13,9 @@ python3 -m pip install .       # plain pip
 python3 driftwatch.py --help   # single-script mode, zero install
 ```
 
-Requires Python 3.9+ (standard library only); CI verifies 3.11, 3.12 and 3.13.
+Requires Python 3.9+ (standard library only). CI verifies 3.9 on
+`ubuntu-24.04` and 3.11, 3.12 and 3.13 on `ubuntu-latest`; setup-python has no
+Python 3.9 build for the Ubuntu 26.04 image used by `ubuntu-latest`.
 
 ## Quick start
 
