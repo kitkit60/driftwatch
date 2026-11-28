@@ -13,7 +13,7 @@ python3 -m pip install .       # plain pip
 python3 driftwatch.py --help   # single-script mode, zero install
 ```
 
-Python 3.9+, standard library only.
+Requires Python 3.9+ (standard library only); CI verifies 3.11, 3.12 and 3.13.
 
 ## Quick start
 
