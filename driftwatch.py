@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import math
 import os
 import re
 import sys
@@ -22,7 +23,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 EXIT_SAFE = 0
 EXIT_DRIFT = 1
@@ -31,6 +32,8 @@ EXIT_ERROR = 2
 SNAPSHOT_VERSION = 1
 MAX_RESPONSE_BYTES = 10 * 1024 * 1024
 DEFAULT_TIMEOUT = 10.0
+MAX_SCHEMA_DEPTH = 200
+VALID_KINDS = {"unknown", "scalar", "union", "array", "object"}
 
 HEADER_NAME_RE = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 
@@ -126,16 +129,17 @@ def merge(left: Dict[str, Any], right: Dict[str, Any]) -> Dict[str, Any]:
         return _array(merge(left["items"], right["items"]), nullable)
 
     if lk == "object" and rk == "object":
+        left_fields, right_fields = left["fields"], right["fields"]
         fields: Dict[str, Any] = {}
-        for key in set(left["fields"]) | set(right["fields"]):
-            if key in left and key in right:
-                fields[key] = merge(left["fields"][key], right["fields"][key])
-            elif key in left:
-                missing = dict(left["fields"][key])
+        for key in set(left_fields) | set(right_fields):
+            if key in left_fields and key in right_fields:
+                fields[key] = merge(left_fields[key], right_fields[key])
+            elif key in left_fields:
+                missing = dict(left_fields[key])
                 missing["nullable"] = True
                 fields[key] = missing
             else:
-                missing = dict(right["fields"][key])
+                missing = dict(right_fields[key])
                 missing["nullable"] = True
                 fields[key] = missing
         return _object(fields, nullable)
@@ -416,6 +420,33 @@ def make_snapshot(data: Any, meta: Dict[str, str], patterns: List[str],
     }
 
 
+def validate_node(node: Any, where: str, depth: int = 0) -> None:
+    """Reject corrupted baselines before comparison instead of crashing later."""
+    if depth > MAX_SCHEMA_DEPTH:
+        raise DriftwatchError("baseline schema too deeply nested at %s" % where)
+    if not isinstance(node, dict):
+        raise DriftwatchError("invalid schema node at %s" % where)
+    kind = node.get("kind")
+    if kind not in VALID_KINDS:
+        raise DriftwatchError("invalid schema kind at %s" % where)
+    if not isinstance(node.get("nullable", False), bool):
+        raise DriftwatchError("invalid nullability at %s" % where)
+    if kind == "scalar" and not isinstance(node.get("type"), str):
+        raise DriftwatchError("invalid scalar type at %s" % where)
+    if kind == "union":
+        types = node.get("types")
+        if not isinstance(types, list) or not all(isinstance(t, str) for t in types):
+            raise DriftwatchError("invalid union types at %s" % where)
+    elif kind == "array":
+        validate_node(node.get("items"), where, depth + 1)
+    elif kind == "object":
+        fields = node.get("fields")
+        if not isinstance(fields, dict) or not all(isinstance(k, str) for k in fields):
+            raise DriftwatchError("invalid object fields at %s" % where)
+        for key, child in fields.items():
+            validate_node(child, "%s.%s" % (where, key), depth + 1)
+
+
 def load_snapshot(path: str) -> Dict[str, Any]:
     try:
         with open(path, "r", encoding="utf-8") as handle:
@@ -431,6 +462,12 @@ def load_snapshot(path: str) -> Dict[str, Any]:
         raise DriftwatchError("unrecognized snapshot tool in %s" % path)
     if data.get("schema_version") != SNAPSHOT_VERSION:
         raise DriftwatchError("unsupported snapshot version in %s" % path)
+    ignore_paths = data.get("ignore_paths", [])
+    if not isinstance(ignore_paths, list) or not all(
+            isinstance(p, str) for p in ignore_paths):
+        raise DriftwatchError("invalid ignore_paths in %s" % path)
+    validate_node(data["schema"], path)
+    data["ignore_paths"] = ignore_paths
     return data
 
 
@@ -592,9 +629,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if hasattr(args, "timeout") and (
+                not math.isfinite(args.timeout) or args.timeout <= 0):
+            raise DriftwatchError("--timeout must be a finite positive number")
         return int(args.func(args))
     except DriftwatchError as exc:
         print("driftwatch: error: %s" % exc, file=sys.stderr)
+        return EXIT_ERROR
+    except RecursionError:
+        print("driftwatch: error: input nesting exceeds supported depth",
+              file=sys.stderr)
         return EXIT_ERROR
     except KeyboardInterrupt:
         print("driftwatch: error: interrupted", file=sys.stderr)

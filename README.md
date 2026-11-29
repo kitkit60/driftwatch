@@ -93,9 +93,9 @@ Snapshots contain inferred structure only: `scalar` (`string`, `integer`, `numbe
 ## Secrets and safety
 
 - Header **values are never written to snapshots, logs, or error messages** — only lowercased header names are stored.
-- URL credentials, query values and fragments are redacted before a source URL is stored or printed.
+- URL credentials, query values and fragments are redacted before a source URL is stored or printed. Credentials in a URL **path** are not redacted — pass them as headers instead.
+- Fetched responses are capped at 10 MB; non-UTF-8 responses are runtime errors. `--timeout` must be a finite positive number.
 - Use environment variables in shell (`--header "Authorization: Bearer $API_TOKEN"`); driftwatch never reads your environment for credentials on its own.
-- Fetched responses are capped at 10 MB; non-UTF-8 responses are runtime errors.
 
 ## GitHub Actions
 
@@ -113,7 +113,9 @@ Store tokens as GitHub Actions secrets, never in the baseline file.
 ## Development
 
 ```bash
-python3 -m unittest discover -v     # 33 tests: inference, drift, secrets, exit codes, CLI
+python3 -m pip install -e '.[dev]'   # dev extras: hypothesis, ruff
+python3 -m unittest discover -v     # 45 tests: inference, drift, secrets, exit codes, CLI, adversarial, property-based
+python3 -m ruff check .
 ```
 
 ## Limitations
@@ -126,6 +128,14 @@ python3 -m unittest discover -v     # 33 tests: inference, drift, secrets, exit 
 ## Need 24/7 hosted monitoring & Slack alerts?
 
 This CLI is deliberately local and stateless. Scheduled polling, shared drift history, and Slack/PagerDuty routing are not implemented here — they are the natural next layer for teams that need always-on visibility.
+
+## Project documentation
+
+- [Engineering audit](ENGINEERING_AUDIT.md) — feature inventory, verified/unverified classification, defects and repairs
+- [Security audit](SECURITY_AUDIT.md) — SAST, dependency audit, secret review, threat model and residual risks
+- [Test report](TEST_REPORT.md) — commands, counts, adversarial and mutation results
+- [Real-world validation](REAL_WORLD_VALIDATION.md) — clean install, local HTTP fixtures, performance
+- [Changelog](CHANGELOG.md), [Release checklist](RELEASE_CHECKLIST.md), [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md)
 
 ## License
 

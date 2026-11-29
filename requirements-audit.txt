@@ -1,0 +1,3 @@
+# Runtime dependencies of driftwatch are stdlib only.
+# The only build-time requirement is audited here; keep in sync with pyproject.toml.
+setuptools>=61

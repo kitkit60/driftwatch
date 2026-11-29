@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "driftwatch"
-version = "0.1.0"
+version = "0.1.1"
 description = "Zero-config CLI & GitHub Action to catch silent API & webhook schema drift before production breaks"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -23,5 +23,14 @@ classifiers = [
 [project.scripts]
 driftwatch = "driftwatch:main"
 
+[project.optional-dependencies]
+dev = ["hypothesis>=6.100", "ruff>=0.6"]
+
 [tool.setuptools]
 py-modules = ["driftwatch"]
+
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W"]

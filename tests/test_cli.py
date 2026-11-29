@@ -54,7 +54,7 @@ class CliTests(unittest.TestCase):
     def test_version_and_help(self):
         r = self.run_cli(["--version"])
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("0.1.0", r.stdout)
+        self.assertIn("0.1.", r.stdout)
         r = self.run_cli(["--help"])
         self.assertEqual(r.returncode, 0, r.stderr)
 

@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     strategy:
@@ -27,12 +30,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Unit + CLI tests
+      - name: Install project and test dependencies
+        run: python -m pip install '.[dev]' build pip-audit
+      - name: Lint
+        run: python -m ruff check .
+      - name: Unit + CLI + adversarial tests
         run: python -m unittest discover -v
-      - name: Install package
-        run: python -m pip install .
-      - name: Verify installed CLI
+      - name: Dependency vulnerability scan
+        run: python -m pip_audit -r requirements-audit.txt
+      - name: Build distributions
+        run: python -m build
+      - name: Install from built wheel and verify CLI
         run: |
+          python -m pip install --force-reinstall --no-deps dist/*.whl
           driftwatch --version
           driftwatch record examples/sample-webhook.json -o /tmp/dw-baseline.json --ignore-path 'meta.*'
           driftwatch check examples/sample-webhook.json /tmp/dw-baseline.json
