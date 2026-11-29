@@ -17,11 +17,11 @@
 | Clean install from built wheel | PASS | fresh venv, wheel installed, CLI verified |
 | Live local HTTP fixture | PASS | REAL_WORLD_VALIDATION.md |
 | Documentation set complete | PASS | this file plus ENGINEERING_AUDIT, SECURITY_AUDIT, TEST_REPORT, REAL_WORLD_VALIDATION, README, CHANGELOG, CONTRIBUTING, SECURITY |
-| CI green on the exact release commit | PENDING | to be filled after push/watch |
-| Tag v0.1.1 points to release commit | PENDING | to be filled after tagging |
-| GitHub Release published with artifacts and checksums | PENDING | to be filled after publishing |
-| Clean install from published artifact | PENDING | to be filled after publishing |
+| CI green on the exact release commit | PASS | run `46208478636`, all 4 matrix jobs success on `3740be49f63304bf418e9502c51debce73a236cb` |
+| Tag v0.1.1 points to release commit | PASS | `git rev-parse v0.1.1^{}` = `3740be49f63304bf418e9502c51debce73a236cb` |
+| GitHub Release published with artifacts and checksums | PASS | https://github.com/kitkit60/driftwatch/releases/tag/v0.1.1 (wheel, sdist, SHA256SUMS) |
+| Clean install from published artifact | PASS | fresh venv, downloaded wheel, `driftwatch 0.1.1`, record/check exercised; `sha256sum -c SHA256SUMS` OK for both assets |
 
 ## Final status (provisional)
 
-**Public beta ready** until the release-commit CI and published-artifact verification complete; then **production ready** if those gates pass. No unresolved critical or high-severity security issue remains.
+**PRODUCTION READY** as of 2026-11-29: all functional, security, integration, packaging, CI and published-artifact gates pass. No unresolved critical or high-severity security issue. Residual low-risk items are documented in SECURITY_AUDIT.md.
